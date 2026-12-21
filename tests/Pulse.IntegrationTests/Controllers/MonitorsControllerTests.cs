@@ -239,102 +239,102 @@ public class MonitorsControllerTests
     }
 
 
-[Fact]
-public async Task CreateMonitor_WithInvalidUrl_ReturnsBadRequest()
-{
-    // Arrange
-    var request = new CreateMonitorRequest(
-        "Invalid URL API",
-        "ftp://example.com",
-        60,
-        10,
-        200);
+    [Fact]
+    public async Task CreateMonitor_WithInvalidUrl_ReturnsBadRequest()
+    {
+        // Arrange
+        var request = new CreateMonitorRequest(
+            "Invalid URL API",
+            "ftp://example.com",
+            60,
+            10,
+            200);
 
-    // Act
-    var response = await _client.PostAsJsonAsync(
-        "/api/monitors",
-        request);
+        // Act
+        var response = await _client.PostAsJsonAsync(
+            "/api/monitors",
+            request);
 
-    // Assert
-    Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-}
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
 
-[Fact]
-public async Task CreateMonitor_WithInvalidInterval_ReturnsBadRequest()
-{
-    // Arrange
-    var request = new CreateMonitorRequest(
-        "Invalid Interval API",
-        "https://example.com",
-        10,
-        10,
-        200);
+    [Fact]
+    public async Task CreateMonitor_WithInvalidInterval_ReturnsBadRequest()
+    {
+        // Arrange
+        var request = new CreateMonitorRequest(
+            "Invalid Interval API",
+            "https://example.com",
+            10,
+            10,
+            200);
 
-    // Act
-    var response = await _client.PostAsJsonAsync(
-        "/api/monitors",
-        request);
+        // Act
+        var response = await _client.PostAsJsonAsync(
+            "/api/monitors",
+            request);
 
-    // Assert
-    Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-}
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
 
-[Fact]
-public async Task CreateMonitor_WithEmptyName_ReturnsBadRequest()
-{
-    // Arrange
-    var request = new CreateMonitorRequest(
-        "",
-        "https://example.com",
-        60,
-        10,
-        200);
+    [Fact]
+    public async Task CreateMonitor_WithEmptyName_ReturnsBadRequest()
+    {
+        // Arrange
+        var request = new CreateMonitorRequest(
+            "",
+            "https://example.com",
+            60,
+            10,
+            200);
 
-    // Act
-    var response = await _client.PostAsJsonAsync(
-        "/api/monitors",
-        request);
+        // Act
+        var response = await _client.PostAsJsonAsync(
+            "/api/monitors",
+            request);
 
-    // Assert
-    Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-}
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
 
-[Fact]
-public async Task UpdateMonitor_WithInvalidTimeout_ReturnsBadRequest()
-{
-    // Arrange
-    var id = Guid.NewGuid();
+    [Fact]
+    public async Task UpdateMonitor_WithInvalidTimeout_ReturnsBadRequest()
+    {
+        // Arrange
+        var id = Guid.NewGuid();
 
-    var request = new UpdateMonitorRequest(
-        "Invalid Timeout API",
-        "https://example.com",
-        60,
-        100,
-        200,
-        true);
+        var request = new UpdateMonitorRequest(
+            "Invalid Timeout API",
+            "https://example.com",
+            60,
+            100,
+            200,
+            true);
 
-    // Act
-    var response = await _client.PutAsJsonAsync(
-        $"/api/monitors/{id}",
-        request);
+        // Act
+        var response = await _client.PutAsJsonAsync(
+            $"/api/monitors/{id}",
+            request);
 
-    // Assert
-    Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-}
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
 
-[Fact]
-public async Task GetMonitorById_WhenMonitorDoesNotExist_ReturnsNotFound()
-{
-    // Arrange
-    var id = Guid.NewGuid();
+    [Fact]
+    public async Task GetMonitorById_WhenMonitorDoesNotExist_ReturnsNotFound()
+    {
+        // Arrange
+        var id = Guid.NewGuid();
 
-    // Act
-    var response = await _client.GetAsync(
-        $"/api/monitors/{id}");
+        // Act
+        var response = await _client.GetAsync(
+            $"/api/monitors/{id}");
 
-    // Assert
-    Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-}
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 
 
 }

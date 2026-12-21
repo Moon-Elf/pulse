@@ -45,4 +45,14 @@ public class MonitorRepository(PulseDbContext dbContext)
     {
         await dbContext.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task<IReadOnlyList<MonitorEntity>> GetEnabledAsync(
+    CancellationToken cancellationToken = default)
+    {
+        return await dbContext.Monitors
+            .AsNoTracking()
+            .Where(m => m.IsEnabled)
+            .OrderBy(m => m.Name)
+            .ToListAsync(cancellationToken);
+    }
 }

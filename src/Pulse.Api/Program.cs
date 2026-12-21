@@ -12,7 +12,8 @@ builder.Services.AddDbContext<PulseDbContext>(options =>
 
 builder.Services.AddScoped<IMonitorRepository, MonitorRepository>();
 builder.Services.AddScoped<IMonitorService, MonitorService>();
-
+builder.Services.AddScoped<IIncidentRepository, IncidentRepository>();
+builder.Services.AddScoped<IIncidentService, IncidentService>();
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 

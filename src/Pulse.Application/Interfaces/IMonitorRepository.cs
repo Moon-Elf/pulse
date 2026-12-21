@@ -20,4 +20,7 @@ public interface IMonitorRepository
 
     Task SaveChangesAsync(
         CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<MonitorEntity>> GetEnabledAsync(
+    CancellationToken cancellationToken = default);
 }
