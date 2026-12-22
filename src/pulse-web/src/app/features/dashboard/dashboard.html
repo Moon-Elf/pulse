@@ -1,0 +1,109 @@
+@if (loading()) {
+  <div class="panel empty-state">
+    <h2>Loading Pulse data...</h2>
+    <p>Connecting to your monitoring services.</p>
+  </div>
+} @else if (errorMessage()) {
+  <div class="panel empty-state">
+    <div class="empty-icon">!</div>
+    <h2>Unable to load dashboard</h2>
+    <p>{{ errorMessage() }}</p>
+    <button class="primary-button" (click)="loadDashboard()">Try again</button>
+  </div>
+} @else {
+  <div class="page-heading">
+    <div>
+      <div class="eyebrow">OVERVIEW</div>
+      <h1>Dashboard</h1>
+      <p>Here's what's happening with your services.</p>
+    </div>
+    <a class="primary-button" routerLink="/monitors"><span>＋</span> View monitors</a>
+  </div>
+
+  <div class="stats-grid">
+    <article class="stat-card">
+      <div class="stat-top"><span>Total monitors</span><span class="stat-icon blue">◎</span></div>
+      <div class="stat-value">{{ monitors().length }}</div>
+      <div class="stat-description">Configured services</div>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top"><span>Operational</span><span class="stat-icon green">✓</span></div>
+      <div class="stat-value">{{ operationalCount }}</div>
+      <div class="stat-description"><span class="positive">Currently healthy</span></div>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top"><span>Active incidents</span><span class="stat-icon red">△</span></div>
+      <div class="stat-value">{{ downCount }}</div>
+      <div class="stat-description"><span class="negative">Needs attention</span></div>
+    </article>
+    <article class="stat-card">
+      <div class="stat-top"><span>Paused monitors</span><span class="stat-icon purple">Ⅱ</span></div>
+      <div class="stat-value">{{ pausedCount }}</div>
+      <div class="stat-description">Currently disabled</div>
+    </article>
+  </div>
+
+  <div class="dashboard-grid">
+    <article class="panel response-panel">
+      <div class="panel-heading">
+        <div><h2>Response time</h2><p>Average response time across your services</p></div>
+        <div class="chart-period">Last 24 hours⌄</div>
+      </div>
+      <div class="chart-summary">
+        <strong>68 <small>ms</small></strong>
+        <span class="chart-change">↓ 12.4% from previous period</span>
+      </div>
+      <div class="chart">
+        <div class="chart-y-axis">
+          <span>200 ms</span><span>150 ms</span><span>100 ms</span><span>50 ms</span><span>0 ms</span>
+        </div>
+        <div class="chart-plot">
+          <div class="chart-grid-lines"><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="chart-bars">
+            @for (value of responseTimes; track $index) {
+              <div class="chart-bar" [style.height.%]="value"></div>
+            }
+          </div>
+        </div>
+      </div>
+      <div class="chart-x-axis"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>Now</span></div>
+    </article>
+
+    <article class="panel health-panel">
+      <div class="panel-heading"><div><h2>System health</h2><p>Current service status</p></div></div>
+      <div class="health-visual">
+        <div class="health-ring" [style.background]="'conic-gradient(#3bd69b 0deg ' + (healthPercentage * 3.6) + 'deg, #fa696d ' + (healthPercentage * 3.6) + 'deg 360deg)'">
+          <div class="health-ring-inner"><strong>{{ healthPercentage }}%</strong><span>Healthy</span></div>
+        </div>
+      </div>
+      <div class="health-legend">
+        <div><span class="legend-dot green"></span><span>Operational</span><strong>{{ operationalCount }}</strong></div>
+        <div><span class="legend-dot red"></span><span>Down</span><strong>{{ downCount }}</strong></div>
+      </div>
+    </article>
+  </div>
+
+  <article class="panel monitors-panel">
+    <div class="panel-heading">
+      <div><h2>Your monitors</h2><p>Keep track of all your endpoints</p></div>
+      <a class="text-button" routerLink="/monitors">View all →</a>
+    </div>
+    <div class="monitor-table">
+      <div class="table-header">
+        <span>MONITOR</span><span>STATUS</span><span>UPTIME</span><span>RESPONSE TIME</span><span>LAST CHECKED</span>
+      </div>
+      @for (monitor of monitors(); track monitor.id) {
+        <div class="monitor-row">
+          <div class="monitor-name">
+            <div class="monitor-symbol">◎</div>
+            <div><strong>{{ monitor.name }}</strong><small>{{ monitor.targetUrl }}</small></div>
+          </div>
+          <div><span class="status-pill" [class.operational]="statusFor(monitor) === 'Monitoring'" [class.down]="statusFor(monitor) === 'Down'" [class.paused]="statusFor(monitor) === 'Paused'"><span class="status-dot"></span>{{ statusFor(monitor) }}</span></div>
+          <strong class="table-value">—</strong>
+          <span class="table-value">—</span>
+          <span class="last-checked">Check history not connected</span>
+        </div>
+      }
+    </div>
+  </article>
+}

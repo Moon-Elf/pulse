@@ -1,0 +1,77 @@
+<div class="page-heading">
+  <div>
+    <div class="eyebrow">MANAGE SERVICES</div>
+    <h1>Monitors</h1>
+    <p>Monitor and manage your endpoints.</p>
+  </div>
+  <button class="primary-button" (click)="openCreateMonitor()">＋ Add monitor</button>
+</div>
+
+@if (actionSuccess()) {
+  <div class="action-message success-message">{{ actionSuccess() }}</div>
+}
+@if (actionError() && !showMonitorForm()) {
+  <div class="action-message error-message">{{ actionError() }}</div>
+}
+
+@if (loading()) {
+  <div class="panel empty-state">
+    <h2>Loading monitors...</h2>
+    <p>Connecting to your monitoring services.</p>
+  </div>
+} @else if (loadError()) {
+  <div class="panel empty-state">
+    <div class="empty-icon">!</div>
+    <h2>Unable to load monitors</h2>
+    <p>{{ loadError() }}</p>
+    <button class="primary-button" (click)="loadMonitors()">Try again</button>
+  </div>
+} @else {
+  <article class="panel monitors-panel">
+    <div class="monitor-table management-table">
+      <div class="table-header">
+        <span>MONITOR</span><span>STATUS</span><span>UPTIME</span><span>RESPONSE TIME</span><span>LAST CHECKED</span><span>ACTIONS</span>
+      </div>
+      @for (monitor of monitors(); track monitor.id) {
+        <div class="monitor-row">
+          <div class="monitor-name">
+            <div class="monitor-symbol">◎</div>
+            <div><strong>{{ monitor.name }}</strong><small>{{ monitor.targetUrl }}</small></div>
+          </div>
+          <div>
+            <span class="status-pill" [class.operational]="statusFor(monitor) === 'Monitoring'" [class.down]="statusFor(monitor) === 'Down'" [class.paused]="statusFor(monitor) === 'Paused'">
+              <span class="status-dot"></span>{{ statusFor(monitor) }}
+            </span>
+          </div>
+          <strong class="table-value">—</strong>
+          <span class="table-value">—</span>
+          <span class="last-checked">Check history not connected</span>
+          <div class="monitor-actions">
+            <button class="table-action" title="Edit monitor" (click)="openEditMonitor(monitor)">Edit</button>
+            <button class="table-action" [class.resume-action]="!monitor.isEnabled" [title]="monitor.isEnabled ? 'Pause monitor' : 'Resume monitor'" (click)="toggleMonitor(monitor)">
+              {{ monitor.isEnabled ? 'Pause' : 'Resume' }}
+            </button>
+            <button class="table-action delete-action" title="Delete monitor" (click)="deleteMonitor(monitor)">Delete</button>
+          </div>
+        </div>
+      }
+      @if (monitors().length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">◎</div>
+          <h2>No monitors yet</h2>
+          <p>Add your first endpoint to start monitoring.</p>
+          <button class="primary-button" (click)="openCreateMonitor()">＋ Add your first monitor</button>
+        </div>
+      }
+    </div>
+  </article>
+}
+
+@if (showMonitorForm()) {
+  <app-monitor-form
+    [monitor]="editingMonitor()"
+    [saving]="saving()"
+    [errorMessage]="actionError()"
+    (save)="saveMonitor($event)"
+    (cancel)="closeMonitorForm()" />
+}

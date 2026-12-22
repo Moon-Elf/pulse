@@ -1,3 +1,5 @@
+@use './app/layout/app-shell/app-shell';
+
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750&display=swap');
 
 * {
@@ -15,6 +17,18 @@ body {
   color: #e8edf6;
   font-family: 'Inter', sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+app-root,
+app-shell {
+  display: block;
+  min-height: 100vh;
+}
+
+a.nav-item,
+a.primary-button,
+a.text-button {
+  text-decoration: none;
 }
 
 button {
