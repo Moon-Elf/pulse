@@ -33,7 +33,7 @@ interface MonitorView {
   expectedStatusCode: number;
   isEnabled: boolean;
 }
-
+type IncidentFilter = 'All' | 'Open' | 'Resolved';
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -160,10 +160,14 @@ export class App implements OnInit {
   }
 
   selectPage(page: string): void {
-    this.activePage = page;
-    this.actionError = '';
-    this.actionSuccess = '';
+  this.activePage = page;
+  this.actionError = '';
+  this.actionSuccess = '';
+
+  if (page === 'Incidents') {
+    this.incidentFilter = 'All';
   }
+}
 
   openCreateMonitor(): void {
     this.editingMonitorId = null;
@@ -377,5 +381,61 @@ export class App implements OnInit {
     return this.monitors.find(
       monitor => monitor.id === monitorId
     )?.name ?? monitorId;
+  }
+
+  incidentFilter: IncidentFilter = 'All';
+
+  setIncidentFilter(filter: IncidentFilter): void {
+    this.incidentFilter = filter;
+  }
+
+  get filteredIncidents(): Incident[] {
+    switch (this.incidentFilter) {
+      case 'Open':
+        return this.incidents.filter(incident => !incident.isResolved);
+
+      case 'Resolved':
+        return this.incidents.filter(incident => incident.isResolved);
+
+      default:
+        return this.incidents;
+    }
+  }
+
+  get totalIncidentCount(): number {
+    return this.incidents.length;
+  }
+
+  getMonitorUrl(monitorId: string): string {
+    return this.monitors.find(
+      monitor => monitor.id === monitorId
+    )?.url ?? 'Monitor no longer exists';
+  }
+
+  formatIncidentDuration(incident: Incident): string {
+    const start = new Date(incident.startedAtUtc).getTime();
+
+    const end = incident.resolvedAtUtc
+      ? new Date(incident.resolvedAtUtc).getTime()
+      : Date.now();
+
+    if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) {
+      return '—';
+    }
+
+    const totalMinutes = Math.floor((end - start) / 60000);
+    const days = Math.floor(totalMinutes / 1440);
+    const hours = Math.floor((totalMinutes % 1440) / 60);
+    const minutes = totalMinutes % 60;
+
+    if (days > 0) {
+      return `${days}d ${hours}h ${minutes}m`;
+    }
+
+    if (hours > 0) {
+      return `${hours}h ${minutes}m`;
+    }
+
+    return `${minutes}m`;
   }
 }

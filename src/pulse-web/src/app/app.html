@@ -382,58 +382,146 @@
         <div>
           <div class="eyebrow">SERVICE RELIABILITY</div>
           <h1>Incidents</h1>
-          <p>Review service disruptions and recovery events.</p>
+          <p>Track service disruptions, investigate failures and monitor recovery.</p>
         </div>
+        <button class="secondary-button" (click)="loadDashboard()">
+          ↻ Refresh
+        </button>
       </div>
 
-      <article class="panel monitors-panel">
-        <div class="panel-heading">
+      <div class="incident-stats">
+        <article class="incident-stat-card">
+          <span>Total incidents</span>
+          <strong>{{ totalIncidentCount }}</strong>
+          <small>All recorded events</small>
+        </article>
+
+        <article class="incident-stat-card">
+          <span>Open incidents</span>
+          <strong class="incident-open-value">{{ activeIncidents.length }}</strong>
+          <small>Require attention</small>
+        </article>
+
+        <article class="incident-stat-card">
+          <span>Resolved incidents</span>
+          <strong class="incident-resolved-value">{{ resolvedIncidents.length }}</strong>
+          <small>Successfully recovered</small>
+        </article>
+      </div>
+
+      <article class="panel incident-panel">
+        <div class="panel-heading incident-heading">
           <div>
             <h2>Incident history</h2>
-            <p>Actual incidents recorded by Pulse.</p>
+            <p>Every incident detected by the Pulse monitoring engine.</p>
           </div>
-          <span class="status-pill down">
-            {{ activeIncidents.length }} active
+
+          <span class="incident-total-label">
+            {{ filteredIncidents.length }} results
           </span>
         </div>
 
-        @if (incidents.length === 0) {
-        <div class="empty-state">
-          <div class="empty-icon">✓</div>
-          <h2>No incidents recorded</h2>
-          <p>Your services haven't reported any incidents yet.</p>
+        <div class="incident-filters">
+          <button class="incident-filter" [class.active]="incidentFilter === 'All'" (click)="setIncidentFilter('All')">
+            All
+            <span>{{ totalIncidentCount }}</span>
+          </button>
+
+          <button class="incident-filter" [class.active]="incidentFilter === 'Open'"
+            (click)="setIncidentFilter('Open')">
+            Open
+            <span>{{ activeIncidents.length }}</span>
+          </button>
+
+          <button class="incident-filter" [class.active]="incidentFilter === 'Resolved'"
+            (click)="setIncidentFilter('Resolved')">
+            Resolved
+            <span>{{ resolvedIncidents.length }}</span>
+          </button>
+        </div>
+
+        @if (filteredIncidents.length === 0) {
+        <div class="incident-empty-state">
+          <div class="incident-empty-icon">
+            {{ incidentFilter === 'Open' ? '✓' : '◎' }}
+          </div>
+
+          <h3>
+            @if (incidentFilter === 'Open') {
+            No open incidents
+            } @else if (incidentFilter === 'Resolved') {
+            No resolved incidents
+            } @else {
+            No incidents recorded
+            }
+          </h3>
+
+          <p>
+            @if (incidentFilter === 'Open') {
+            All your monitored services are currently free of open incidents.
+            } @else if (incidentFilter === 'Resolved') {
+            Resolved incidents will appear here.
+            } @else {
+            Pulse hasn't detected any service disruptions yet.
+            }
+          </p>
         </div>
         } @else {
-        @for (incident of incidents; track incident.id) {
-        <div class="incident-item">
-          <div class="incident-symbol" [class.resolved]="incident.isResolved">
-            {{ incident.isResolved ? '✓' : '!' }}
-          </div>
+        <div class="incident-list">
+          @for (incident of filteredIncidents; track incident.id) {
+          <div class="incident-card">
 
-          <div class="incident-details">
-            <strong>{{ incident.reason }}</strong>
-            <small>
-              Monitor:
-              {{ getMonitorName(incident.monitorId) }}
-            </small>
-            <small>
-              Started: {{ incident.startedAtUtc | date:'medium' }}
-            </small>
-            @if (incident.resolvedAtUtc) {
-            <small>
-              Resolved: {{ incident.resolvedAtUtc | date:'medium' }}
-            </small>
-            }
-          </div>
+            <div class="incident-card-top">
+              <div class="incident-card-title">
+                <div class="incident-symbol" [class.resolved]="incident.isResolved">
+                  {{ incident.isResolved ? '✓' : '!' }}
+                </div>
 
-          <span class="status-pill" [class.operational]="incident.isResolved" [class.down]="!incident.isResolved">
-            {{ incident.isResolved ? 'Resolved' : 'Active' }}
-          </span>
+                <div class="incident-title-details">
+                  <strong>{{ getMonitorName(incident.monitorId) }}</strong>
+                  <small>{{ getMonitorUrl(incident.monitorId) }}</small>
+                </div>
+              </div>
+
+              <span class="incident-status" [class.resolved]="incident.isResolved" [class.open]="!incident.isResolved">
+                <span class="status-dot"></span>
+                {{ incident.isResolved ? 'Resolved' : 'Open' }}
+              </span>
+            </div>
+
+            <div class="incident-reason">
+              <span>FAILURE REASON</span>
+              <p>{{ incident.reason }}</p>
+            </div>
+
+            <div class="incident-metadata">
+              <div class="incident-meta-item">
+                <span>Started</span>
+                <strong>{{ incident.startedAtUtc | date:'medium' }}</strong>
+              </div>
+
+              <div class="incident-meta-item">
+                <span>Resolved</span>
+                <strong>
+                  {{ incident.resolvedAtUtc
+                  ? (incident.resolvedAtUtc | date:'medium')
+                  : 'Awaiting recovery' }}
+                </strong>
+              </div>
+
+              <div class="incident-meta-item">
+                <span>Duration</span>
+                <strong>{{ formatIncidentDuration(incident) }}</strong>
+              </div>
+            </div>
+
+          </div>
+          }
         </div>
-        }
         }
       </article>
       }
+
       @if (showMonitorForm) {
       <div class="modal-backdrop" (click)="closeMonitorForm()">
         <section class="monitor-modal" role="dialog" aria-modal="true" aria-labelledby="monitor-modal-title"
