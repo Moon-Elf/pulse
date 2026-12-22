@@ -14,6 +14,18 @@ builder.Services.AddScoped<IMonitorRepository, MonitorRepository>();
 builder.Services.AddScoped<IMonitorService, MonitorService>();
 builder.Services.AddScoped<IIncidentRepository, IncidentRepository>();
 builder.Services.AddScoped<IIncidentService, IncidentService>();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("PulseWeb", policy =>
+    {
+        policy
+            .WithOrigins("http://localhost:4200")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
@@ -24,8 +36,9 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
+app.UseCors("PulseWeb");
 
+app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.MapControllers();

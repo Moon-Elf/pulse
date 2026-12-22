@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.Mvc;
 using Pulse.Application.DTOs.Monitors;
 using Pulse.Application.Interfaces;
