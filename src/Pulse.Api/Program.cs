@@ -14,7 +14,8 @@ builder.Services.AddScoped<IMonitorRepository, MonitorRepository>();
 builder.Services.AddScoped<IMonitorService, MonitorService>();
 builder.Services.AddScoped<IIncidentRepository, IncidentRepository>();
 builder.Services.AddScoped<IIncidentService, IncidentService>();
-
+builder.Services.AddScoped<IMonitorAnalyticsService, MonitorAnalyticsService>();
+builder.Services.AddScoped<IMonitorCheckRepository, MonitorCheckRepository>();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("PulseWeb", policy =>

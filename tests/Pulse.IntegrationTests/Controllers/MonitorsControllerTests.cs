@@ -5,6 +5,9 @@ using Pulse.IntegrationTests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Pulse.Infrastructure.Persistence;
+using Pulse.Application.DTOs.Analytics;
+using Pulse.Core.Entities;
+using MonitorEntity = Pulse.Core.Entities.Monitor;
 
 namespace Pulse.IntegrationTests.Controllers;
 
@@ -214,6 +217,166 @@ public class MonitorsControllerTests
             $"/api/monitors/{createdMonitor.Id}");
 
         Assert.Equal(HttpStatusCode.NotFound, getResponse.StatusCode);
+    }
+
+
+    [Fact]
+    public async Task GetMonitorCheckHistory_WhenChecksExist_ReturnsHistory()
+    {
+        // Arrange
+        var createRequest = new CreateMonitorRequest(
+            "Analytics History API",
+            "https://example.com",
+            60,
+            10,
+            200);
+
+        var createResponse = await _client.PostAsJsonAsync(
+            "/api/monitors",
+            createRequest);
+
+        var monitor = await createResponse.Content
+            .ReadFromJsonAsync<MonitorResponse>();
+
+        Assert.NotNull(monitor);
+
+        var now = DateTime.UtcNow;
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var dbContext = scope.ServiceProvider
+                .GetRequiredService<PulseDbContext>();
+
+            dbContext.MonitorChecks.AddRange(
+                new MonitorCheck(
+                    monitor.Id,
+                    true,
+                    200,
+                    450,
+                    now.AddMinutes(-2)),
+                new MonitorCheck(
+                    monitor.Id,
+                    false,
+                    500,
+                    700,
+                    now.AddMinutes(-1)));
+
+            await dbContext.SaveChangesAsync();
+        }
+
+        var fromUtc = Uri.EscapeDataString(
+            now.AddHours(-1).ToString("O"));
+
+        var toUtc = Uri.EscapeDataString(
+            now.AddMinutes(1).ToString("O"));
+
+        // Act
+        var response = await _client.GetAsync(
+            $"/api/monitors/{monitor.Id}/checks?fromUtc={fromUtc}&toUtc={toUtc}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        using var json = System.Text.Json.JsonDocument.Parse(
+            await response.Content.ReadAsStringAsync());
+
+        var items = json.RootElement.GetProperty("items");
+
+        Assert.Equal(2, items.GetArrayLength());
+        Assert.Equal(2, json.RootElement.GetProperty("totalCount").GetInt32());
+
+        // History should be newest first.
+        Assert.Equal(
+            700,
+            items[0].GetProperty("responseTimeMs").GetInt64());
+
+        Assert.Equal(
+            450,
+            items[1].GetProperty("responseTimeMs").GetInt64());
+    }
+
+    [Fact]
+    public async Task GetMonitorAnalytics_WhenChecksExist_ReturnsCalculatedAnalytics()
+    {
+        // Arrange
+        var createRequest = new CreateMonitorRequest(
+            "Analytics Summary API",
+            "https://example.com",
+            60,
+            10,
+            200);
+
+        var createResponse = await _client.PostAsJsonAsync(
+            "/api/monitors",
+            createRequest);
+
+        var monitor = await createResponse.Content
+            .ReadFromJsonAsync<MonitorResponse>();
+
+        Assert.NotNull(monitor);
+
+        var now = DateTime.UtcNow;
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var dbContext = scope.ServiceProvider
+                .GetRequiredService<PulseDbContext>();
+
+            dbContext.MonitorChecks.AddRange(
+                new MonitorCheck(
+                    monitor.Id,
+                    true,
+                    200,
+                    400,
+                    now.AddMinutes(-3)),
+                new MonitorCheck(
+                    monitor.Id,
+                    true,
+                    200,
+                    600,
+                    now.AddMinutes(-2)),
+                new MonitorCheck(
+                    monitor.Id,
+                    false,
+                    500,
+                    800,
+                    now.AddMinutes(-1)));
+
+            await dbContext.SaveChangesAsync();
+        }
+
+        // Act
+        var response = await _client.GetAsync(
+            $"/api/monitors/{monitor.Id}/analytics");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var analytics = await response.Content
+            .ReadFromJsonAsync<MonitorAnalyticsResponse>();
+
+        Assert.NotNull(analytics);
+        Assert.Equal(3, analytics.TotalChecks);
+        Assert.Equal(2, analytics.SuccessfulChecks);
+        Assert.Equal(1, analytics.FailedChecks);
+        Assert.Equal(66.67, analytics.UptimePercentage);
+        Assert.Equal(500, analytics.AverageResponseTimeMs);
+        Assert.Equal(400, analytics.MinResponseTimeMs);
+        Assert.Equal(600, analytics.MaxResponseTimeMs);
+    }
+
+    [Fact]
+    public async Task GetMonitorAnalytics_WhenMonitorDoesNotExist_ReturnsNotFound()
+    {
+        // Arrange
+        var monitorId = Guid.NewGuid();
+
+        // Act
+        var response = await _client.GetAsync(
+            $"/api/monitors/{monitorId}/analytics");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     public async Task InitializeAsync()
